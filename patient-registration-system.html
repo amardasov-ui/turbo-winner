@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система регистрации пациентов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .sidebar {
+            display: flex;
+            height: calc(100vh - 150px);
+        }
+
+        .nav-panel {
+            width: 200px;
+            background: #f5f5f5;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            color: #333;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #e0e0e0;
+        }
+
+        .nav-item.active {
+            background: #667eea;
+            color: white;
+            border-left-color: #764ba2;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .patient-card {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .patient-card:hover {
+            background: #f0f0f0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-card h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .patient-card p {
+            color: #666;
+            font-size: 13px;
+            margin: 3px 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .stat-box p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .role-admin {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .role-doctor {
+            background: #3498db;
+            color: white;
+        }
+
+        .role-registrar {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .action-buttons .btn {
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Система регистрации пациентов</h1>
+            <div class="user-info">
+                <div>
+                    <strong>Пользователь:</strong> <span id="currentUser">Администратор</span>
+                    <strong style="margin-left: 20px;">Роль:</strong> <span class="role-badge role-admin" id="currentRole">Администратор</span>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()" style="padding: 8px 15px; font-size: 12px;">Выйти</button>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="nav-panel">
+                <div class="nav-item active" onclick="showSection('dashboard', this)">📊 Панель управления</div>
+                <div class="nav-item" onclick="showSection('patients', this)">👥 Пациенты</div>
+                <div class="nav-item" onclick="showSection('appointments', this)">📅 Приёмы</div>
+                <div class="nav-item" onclick="showSection('staff', this)">👨‍⚕️ Персонал</div>
+                <div class="nav-item" onclick="showSection('visits', this)">📝 История посещений</div>
+                <div class="nav-item" onclick="showSection('settings', this)">⚙️ Настройки</div>
+            </div>
+
+            <div class="main-content">
+                <!-- Панель управления -->
+                <div id="dashboard" class="section active">
+                    <h2>Панель управления</h2>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <h3 id="totalPatients">0</h3>
+                            <p>Всего пациентов</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 id="totalAppointments">0</h3>
+                            <p>Запланированные приёмы</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 id="totalVisits">0</h3>
+                            <p>Завершённых посещений</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 id="totalStaff">0</h3>
+                            <p>Сотрудников</p>
+                        </div>
+                    </div>
+                    <h3 style="color: #333; margin-bottom: 15px;">Недавние приёмы</h3>
+                    <div id="recentAppointments"></div>
+                </div>
+
+                <!-- Управление пациентами -->
+                <div id="patients" class="section">
+                    <h2>Управление пациентами</h2>
+                    <button class="btn btn-primary" onclick="openModal('patientModal')">+ Добавить пациента</button>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ФИО</th>
+                                    <th>Дата рождения</th>
+                                    <th>Телефон</th>
+                                    <th>Полис страховки</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Модальное окно добавления пациента -->
+                <div id="patientModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('patientModal')">&times;</span>
+                        <h3>Добавить/Редактировать пациента</h3>
+                        <div class="form-group">
+                            <label>ФИО:</label>
+                            <input type="text" id="patientName" placeholder="Фамилия Имя Отчество">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Дата рождения:</label>
+                                <input type="date" id="patientBirthDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Пол:</label>
+                                <select id="patientGender">
+                                    <option value="">Выбрать</option>
+                                    <option value="М">Мужской</option>
+                                    <option value="Ж">Женский</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Телефон:</label>
+                                <input type="tel" id="patientPhone" placeholder="+7 (999) 999-99-99">
+                            </div>
+                            <div class="form-group">
+                                <label>Email:</label>
+                                <input type="email" id="patientEmail" placeholder="example@mail.com">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Полис страховки:</label>
+                            <input type="text" id="patientInsurance" placeholder="Номер полиса">
+                        </div>
+                        <div class="form-group">
+                            <label>Адрес:</label>
+                            <textarea id="patientAddress" placeholder="Адрес проживания"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="savePatient()">Сохранить</button>
+                        <button class="btn btn-secondary" onclick="closeModal('patientModal')">Отмена</button>
+                    </div>
+                </div>
+
+                <!-- Запись на приём -->
+                <div id="appointments" class="section">
+                    <h2>Запись на приём</h2>
+                    <button class="btn btn-primary" onclick="openModal('appointmentModal')">+ Новая запись</button>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Пациент</th>
+                                    <th>Врач</th>
+                                    <th>Дата и время</th>
+                                    <th>Кабинет</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Модальное окно записи на приём -->
+                <div id="appointmentModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('appointmentModal')">&times;</span>
+                        <h3>Запись на приём</h3>
+                        <div class="form-group">
+                            <label>Пациент:</label>
+                            <select id="appointmentPatient">
+                                <option value="">Выбрать пациента</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Врач:</label>
+                            <select id="appointmentDoctor">
+                                <option value="">Выбрать врача</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Дата:</label>
+                                <input type="date" id="appointmentDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Время:</label>
+                                <input type="time" id="appointmentTime">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Кабинет:</label>
+                            <input type="text" id="appointmentRoom" placeholder="Номер кабинета">
+                        </div>
+                        <div class="form-group">
+                            <label>Причина посещения:</label>
+                            <textarea id="appointmentReason" placeholder="Описание проблемы"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveAppointment()">Сохранить</button>
+                        <button class="btn btn-secondary" onclick="closeModal('appointmentModal')">Отмена</button>
+                    </div>
+                </div>
+
+                <!-- Управление персоналом -->
+                <div id="staff" class="section">
+                    <h2>Управление персоналом</h2>
+                    <button class="btn btn-primary" onclick="openModal('staffModal')">+ Добавить сотрудника</button>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ФИО</th>
+                                    <th>Должность</th>
+                                    <th>Роль</th>
+                                    <th>Телефон</th>
+                                    <th>Email</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Модальное окно добавления сотрудника -->
+                <div id="staffModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('staffModal')">&times;</span>
+                        <h3>Добавить/Редактировать сотрудника</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ФИО:</label>
+                                <input type="text" id="staffName" placeholder="Фамилия Имя Отчество">
+                            </div>
+                            <div class="form-group">
+                                <label>Должность:</label>
+                                <input type="text" id="staffPosition" placeholder="Должность">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Роль:</label>
+                                <select id="staffRole">
+                                    <option value="registrar">Регистратор</option>
+                                    <option value="doctor">Врач</option>
+                                    <option value="admin">Администратор</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Специализация:</label>
+                                <input type="text" id="staffSpecialization" placeholder="Специализация (для врачей)">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Телефон:</label>
+                                <input type="tel" id="staffPhone" placeholder="+7 (999) 999-99-99">
+                            </div>
+                            <div class="form-group">
+                                <label>Email:</label>
+                                <input type="email" id="staffEmail" placeholder="example@mail.com">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveStaff()">Сохранить</button>
+                        <button class="btn btn-secondary" onclick="closeModal('staffModal')">Отмена</button>
+                    </div>
+                </div>
+
+                <!-- История посещений -->
+                <div id="visits" class="section">
+                    <h2>История посещений</h2>
+                    <button class="btn btn-primary" onclick="openModal('visitModal')">+ Добавить запись о посещении</button>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Пациент</th>
+                                    <th>Врач</th>
+                                    <th>Дата</th>
+                                    <th>Диагноз</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="visitsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Модальное окно добавления записи о посещении -->
+                <div id="visitModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeModal('visitModal')">&times;</span>
+                        <h3>Добавить запись о посещении</h3>
+                        <div class="form-group">
+                            <label>Пациент:</label>
+                            <select id="visitPatient">
+                                <option value="">Выбрать пациента</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Врач:</label>
+                            <select id="visitDoctor">
+                                <option value="">Выбрать врача</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Дата посещения:</label>
+                            <input type="date" id="visitDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Диагноз:</label>
+                            <textarea id="visitDiagnosis" placeholder="Диагноз"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Назначения/Рекомендации:</label>
+                            <textarea id="visitPrescription" placeholder="Назначения и рекомендации"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveVisit()">Сохранить</button>
+                        <button class="btn btn-secondary" onclick="closeModal('visitModal')">Отмена</button>
+                    </div>
+                </div>
+
+                <!-- Настройки -->
+                <div id="settings" class="section">
+                    <h2>Настройки системы</h2>
+                    <div class="form-group">
+                        <label>Название медицинского учреждения:</label>
+                        <input type="text" id="settingsClinicName" placeholder="Название клиники">
+                    </div>
+                    <div class="form-group">
+                        <label>Адрес:</label>
+                        <input type="text" id="settingsClinicAddress" placeholder="Адрес клиники">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон:</label>
+                        <input type="tel" id="settingsClinicPhone" placeholder="Телефон клиники">
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="settingsClinicEmail" placeholder="Email клиники">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">Сохранить настройки</button>
+                    <button class="btn btn-danger" onclick="clearAllData()" style="margin-left: 10px;">Очистить все данные</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация приложения
+        const users = {
+            admin: { name: 'Александр Петров', role: 'admin', password: '1234' },
+            doctor: { name: 'Ирина Смирнова', role: 'doctor', password: '1234' },
+            registrar: { name: 'Елена Белова', role: 'registrar', password: '1234' }
+        };
+
+        let currentUser = 'admin';
+
+        // Загрузка данных из localStorage
+        function loadData() {
+            const patients = JSON.parse(localStorage.getItem('patients')) || [];
+            const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+            const staff = JSON.parse(localStorage.getItem('staff')) || [];
+            const visits = JSON.parse(localStorage.getItem('visits')) || [];
+            return { patients, appointments, staff, visits };
+        }
+
+        // Сохранение данных в localStorage
+        function saveData(data) {
+            localStorage.setItem('patients', JSON.stringify(data.patients));
+            localStorage.setItem('appointments', JSON.stringify(data.appointments));
+            localStorage.setItem('staff', JSON.stringify(data.staff));
+            localStorage.setItem('visits', JSON.stringify(data.visits));
+        }
+
+        // Обновление пользовательской информации
+        function updateUserInfo() {
+            const user = users[currentUser];
+            document.getElementById('currentUser').textContent = user.name;
+            document.getElementById('currentRole').textContent = getRoleLabel(user.role);
+            document.getElementById('currentRole').className = `role-badge role-${user.role}`;
+        }
+
+        function getRoleLabel(role) {
+            const labels = { admin: 'Администратор', doctor: 'Врач', registrar: 'Регистратор' };
+            return labels[role];
+        }
+
+        // Отображение разделов
+        function showSection(sectionId, element) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            element.classList.add('active');
+
+            if (sectionId === 'dashboard') updateDashboard();
+            if (sectionId === 'patients') updatePatientsList();
+            if (sectionId === 'appointments') updateAppointmentsList();
+            if (sectionId === 'staff') updateStaffList();
+            if (sectionId === 'visits') updateVisitsList();
+        }
+
+        // Работа с модальными окнами
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            if (modalId === 'appointmentModal' || modalId === 'visitModal') {
+                populateSelects();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function populateSelects() {
+            const data = loadData();
+            
+            // Пациенты
+            const patientSelects = document.querySelectorAll('#appointmentPatient, #visitPatient');
+            patientSelects.forEach(select => {
+                select.innerHTML = '<option value="">Выбрать пациента</option>';
+                data.patients.forEach(p => {
+                    const option = document.createElement('option');
+                    option.value = p.id;
+                    option.textContent = p.name;
+                    select.appendChild(option);
+                });
+            });
+
+            // Врачи
+            const doctors = data.staff.filter(s => s.role === 'doctor');
+            const doctorSelects = document.querySelectorAll('#appointmentDoctor, #visitDoctor');
+            doctorSelects.forEach(select => {
+                select.innerHTML = '<option value="">Выбрать врача</option>';
+                doctors.forEach(d => {
+                    const option = document.createElement('option');
+                    option.value = d.id;
+                    option.textContent = d.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Работа с пациентами
+        function savePatient() {
+            const data = loadData();
+            const patient = {
+                id: Date.now(),
+                name: document.getElementById('patientName').value,
+                birthDate: document.getElementById('patientBirthDate').value,
+                gender: document.getElementById('patientGender').value,
+                phone: document.getElementById('patientPhone').value,
+                email: document.getElementById('patientEmail').value,
+                insurance: document.getElementById('patientInsurance').value,
+                address: document.getElementById('patientAddress').value,
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            if (!patient.name) {
+                alert('Пожалуйста, введите ФИО пациента');
+                return;
+            }
+
+            data.patients.push(patient);
+            saveData(data);
+            closeModal('patientModal');
+            updatePatientsList();
+            alert('Пациент успешно добавлен!');
+        }
+
+        function updatePatientsList() {
+            const data = loadData();
+            const tbody = document.getElementById('patientsTable');
+            tbody.innerHTML = '';
+
+            data.patients.forEach(patient => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${patient.name}</td>
+                    <td>${patient.birthDate}</td>
+                    <td>${patient.phone}</td>
+                    <td>${patient.insurance}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="viewPatientDetails(${patient.id})">Просмотр</button>
+                            <button class="btn btn-danger" onclick="deletePatient(${patient.id})">Удалить</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deletePatient(patientId) {
+            if (confirm('Вы уверены, что хотите удалить этого пациента?')) {
+                const data = loadData();
+                data.patients = data.patients.filter(p => p.id !== patientId);
+                saveData(data);
+                updatePatientsList();
+            }
+        }
+
+        function viewPatientDetails(patientId) {
+            const data = loadData();
+            const patient = data.patients.find(p => p.id === patientId);
+            const visits = data.visits.filter(v => v.patientId === patientId);
+            
+            alert(`Информация о пациенте:\n\nФИО: ${patient.name}\nДата рождения: ${patient.birthDate}\nПол: ${patient.gender}\nТелефон: ${patient.phone}\nEmail: ${patient.email}\nПолис: ${patient.insurance}\nАдрес: ${patient.address}\n\nПосещений: ${visits.length}`);
+        }
+
+        // Работа с приёмами
+        function saveAppointment() {
+            const data = loadData();
+            const appointment = {
+                id: Date.now(),
+                patientId: parseInt(document.getElementById('appointmentPatient').value),
+                doctorId: parseInt(document.getElementById('appointmentDoctor').value),
+                date: document.getElementById('appointmentDate').value,
+                time: document.getElementById('appointmentTime').value,
+                room: document.getElementById('appointmentRoom').value,
+                reason: document.getElementById('appointmentReason').value,
+                status: 'запланирован',
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            if (!appointment.patientId || !appointment.doctorId) {
+                alert('Пожалуйста, выберите пациента и врача');
+                return;
+            }
+
+            data.appointments.push(appointment);
+            saveData(data);
+            closeModal('appointmentModal');
+            updateAppointmentsList();
+            alert('Приём успешно запланирован!');
+        }
+
+        function updateAppointmentsList() {
+            const data = loadData();
+            const tbody = document.getElementById('appointmentsTable');
+            tbody.innerHTML = '';
+
+            data.appointments.forEach(appointment => {
+                const patient = data.patients.find(p => p.id === appointment.patientId);
+                const doctor = data.staff.find(s => s.id === appointment.doctorId);
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${patient?.name || 'N/A'}</td>
+                    <td>${doctor?.name || 'N/A'}</td>
+                    <td>${appointment.date} ${appointment.time}</td>
+                    <td>${appointment.room}</td>
+                    <td>${appointment.status}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="completeAppointment(${appointment.id})">Завершить</button>
+                            <button class="btn btn-danger" onclick="cancelAppointment(${appointment.id})">Отменить</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function completeAppointment(appointmentId) {
+            const data = loadData();
+            const appointment = data.appointments.find(a => a.id === appointmentId);
+            appointment.status = 'завершён';
+            saveData(data);
+            updateAppointmentsList();
+        }
+
+        function cancelAppointment(appointmentId) {
+            if (confirm('Вы уверены, что хотите отменить этот приём?')) {
+                const data = loadData();
+                data.appointments = data.appointments.filter(a => a.id !== appointmentId);
+                saveData(data);
+                updateAppointmentsList();
+            }
+        }
+
+        // Работа с персоналом
+        function saveStaff() {
+            const data = loadData();
+            const staff = {
+                id: Date.now(),
+                name: document.getElementById('staffName').value,
+                position: document.getElementById('staffPosition').value,
+                role: document.getElementById('staffRole').value,
+                specialization: document.getElementById('staffSpecialization').value,
+                phone: document.getElementById('staffPhone').value,
+                email: document.getElementById('staffEmail').value,
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            if (!staff.name) {
+                alert('Пожалуйста, введите ФИО сотрудника');
+                return;
+            }
+
+            data.staff.push(staff);
+            saveData(data);
+            closeModal('staffModal');
+            updateStaffList();
+            alert('Сотрудник успешно добавлен!');
+        }
+
+        function updateStaffList() {
+            const data = loadData();
+            const tbody = document.getElementById('staffTable');
+            tbody.innerHTML = '';
+
+            data.staff.forEach(member => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${member.name}</td>
+                    <td>${member.position}</td>
+                    <td><span class="role-badge role-${member.role}">${getRoleLabel(member.role)}</span></td>
+                    <td>${member.phone}</td>
+                    <td>${member.email}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-danger" onclick="deleteStaff(${member.id})">Удалить</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteStaff(staffId) {
+            if (confirm('Вы уверены, что хотите удалить этого сотрудника?')) {
+                const data = loadData();
+                data.staff = data.staff.filter(s => s.id !== staffId);
+                saveData(data);
+                updateStaffList();
+            }
+        }
+
+        // Работа с историей посещений
+        function saveVisit() {
+            const data = loadData();
+            const visit = {
+                id: Date.now(),
+                patientId: parseInt(document.getElementById('visitPatient').value),
+                doctorId: parseInt(document.getElementById('visitDoctor').value),
+                date: document.getElementById('visitDate').value,
+                diagnosis: document.getElementById('visitDiagnosis').value,
+                prescription: document.getElementById('visitPrescription').value,
+                createdAt: new Date().toLocaleDateString('ru-RU')
+            };
+
+            if (!visit.patientId || !visit.doctorId) {
+                alert('Пожалуйста, выберите пациента и врача');
+                return;
+            }
+
+            data.visits.push(visit);
+            saveData(data);
+            closeModal('visitModal');
+            updateVisitsList();
+            alert('Запись о посещении успешно добавлена!');
+        }
+
+        function updateVisitsList() {
+            const data = loadData();
+            const tbody = document.getElementById('visitsTable');
+            tbody.innerHTML = '';
+
+            data.visits.forEach(visit => {
+                const patient = data.patients.find(p => p.id === visit.patientId);
+                const doctor = data.staff.find(s => s.id === visit.doctorId);
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${patient?.name || 'N/A'}</td>
+                    <td>${doctor?.name || 'N/A'}</td>
+                    <td>${visit.date}</td>
+                    <td>${visit.diagnosis}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="viewVisitDetails(${visit.id})">Просмотр</button>
+                            <button class="btn btn-danger" onclick="deleteVisit(${visit.id})">Удалить</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function viewVisitDetails(visitId) {
+            const data = loadData();
+            const visit = data.visits.find(v => v.id === visitId);
+            const patient = data.patients.find(p => p.id === visit.patientId);
+            const doctor = data.staff.find(s => s.id === visit.doctorId);
+            
+            alert(`Информация о посещении:\n\nПациент: ${patient?.name}\nВрач: ${doctor?.name}\nДата: ${visit.date}\n\nДиагноз:\n${visit.diagnosis}\n\nНазначения:\n${visit.prescription}`);
+        }
+
+        function deleteVisit(visitId) {
+            if (confirm('Вы уверены, что хотите удалить эту запись?')) {
+                const data = loadData();
+                data.visits = data.visits.filter(v => v.id !== visitId);
+                saveData(data);
+                updateVisitsList();
+            }
+        }
+
+        // Панель управления
+        function updateDashboard() {
+            const data = loadData();
+            document.getElementById('totalPatients').textContent = data.patients.length;
+            document.getElementById('totalAppointments').textContent = data.appointments.filter(a => a.status === 'запланирован').length;
+            document.getElementById('totalVisits').textContent = data.visits.length;
+            document.getElementById('totalStaff').textContent = data.staff.length;
+
+            const recentDiv = document.getElementById('recentAppointments');
+            const recent = data.appointments.slice(-5).reverse();
+            recentDiv.innerHTML = recent.map(a => {
+                const patient = data.patients.find(p => p.id === a.patientId);
+                const doctor = data.staff.find(s => s.id === a.doctorId);
+                return `
+                    <div class="patient-card">
+                        <h4>${patient?.name || 'N/A'}</h4>
+                        <p>Врач: ${doctor?.name || 'N/A'}</p>
+                        <p>Дата и время: ${a.date} ${a.time}</p>
+                        <p>Причина: ${a.reason}</p>
+                        <p>Статус: ${a.status}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Настройки
+        function saveSettings() {
+            const settings = {
+                clinicName: document.getElementById('settingsClinicName').value,
+                clinicAddress: document.getElementById('settingsClinicAddress').value,
+                clinicPhone: document.getElementById('settingsClinicPhone').value,
+                clinicEmail: document.getElementById('settingsClinicEmail').value
+            };
+            localStorage.setItem('settings', JSON.stringify(settings));
+            alert('Настройки успешно сохранены!');
+        }
+
+        function clearAllData() {
+            if (confirm('Вы уверены? Все данные будут удалены и не смогут быть восстановлены!')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function logout() {
+            currentUser = currentUser === 'admin' ? 'doctor' : 'registrar';
+            if (currentUser === 'registrar') currentUser = 'admin';
+            updateUserInfo();
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        };
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserInfo();
+            updateDashboard();
+
+            // Загрузка настроек
+            const settings = JSON.parse(localStorage.getItem('settings')) || {};
+            document.getElementById('settingsClinicName').value = settings.clinicName || '';
+            document.getElementById('settingsClinicAddress').value = settings.clinicAddress || '';
+            document.getElementById('settingsClinicPhone').value = settings.clinicPhone || '';
+            document.getElementById('settingsClinicEmail').value = settings.clinicEmail || '';
+        });
+    </script>
+</body>
+</html>
