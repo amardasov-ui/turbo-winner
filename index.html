@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbo Winner - Продажа лицензионных ключей</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-direction: column;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .features {
+            margin-top: 40px;
+            text-align: left;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        .features h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .features ul {
+            list-style: none;
+        }
+
+        .features li {
+            color: #666;
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content p {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .key-display {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            margin: 15px 0;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Turbo Winner</h1>
+        <p>Получите лицензионный ключ для доступа к эксклюзивным функциям и премиум контенту</p>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="openModal('modal1')">Получить ключ</button>
+            <button class="btn btn-primary" onclick="openModal('modal1')">Получить ключ</button>
+            <button class="btn btn-secondary" onclick="openModal('modal2')">Уже есть ключ? Активировать</button>
+        </div>
+
+        <div class="features">
+            <h3>Преимущества премиум подписки:</h3>
+            <ul>
+                <li>Доступ ко всем функциям</li>
+                <li>Приоритетная поддержка</li>
+                <li>Ежемесячные обновления</li>
+                <li>Безлимитное использование</li>
+                <li>Синхронизация между устройствами</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Модальное окно для получения ключа -->
+    <div id="modal1" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal1')">&times;</span>
+            <h2>Получить лицензионный ключ</h2>
+            
+            <div class="input-group">
+                <label>Выберите пакет:</label>
+                <select id="package">
+                    <option value="basic">Базовый - 299 руб</option>
+                    <option value="pro">Pro - 599 руб</option>
+                    <option value="premium">Premium - 999 руб</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="ваша@почта.com" required>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%;" onclick="generateKey()">Сгенерировать ключ</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно для активации ключа -->
+    <div id="modal2" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal2')">&times;</span>
+            <h2>Активация ключа</h2>
+            
+            <div class="input-group">
+                <label>Введите ваш ключ:</label>
+                <input type="text" id="activationKey" placeholder="XXXX-XXXX-XXXX-XXXX">
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%;" onclick="activateKey()">Активировать</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = "block";
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+        }
+
+        function generateKey() {
+            const email = document.getElementById('email').value;
+            const packageType = document.getElementById('package').value;
+            
+            if (!email) {
+                alert('Пожалуйста, введите email');
+                return;
+            }
+
+            // Генерируем случайный ключ
+            const key = generateRandomKey();
+            
+            const message = `Ваш лицензионный ключ (${packageType}):\n\n${key}\n\nОн был отправлен на ${email}`;
+            alert(message);
+        }
+
+        function activateKey() {
+            const key = document.getElementById('activationKey').value;
+            
+            if (!key) {
+                alert('Пожалуйста, введите ключ');
+                return;
+            }
+
+            alert(`Ключ ${key} успешно активирован!`);
+            closeModal('modal2');
+        }
+
+        function generateRandomKey() {
+            let key = '';
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    key += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                if (i < 3) key += '-';
+            }
+            return key;
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            let modal1 = document.getElementById('modal1');
+            let modal2 = document.getElementById('modal2');
+            
+            if (event.target == modal1) {
+                modal1.style.display = "none";
+            }
+            if (event.target == modal2) {
+                modal2.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
